@@ -1,0 +1,14 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: crossxhub
+      POSTGRES_PASSWORD: crossxhub
+      POSTGRES_DB: games
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U crossxhub -d games"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
