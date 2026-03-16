@@ -10,13 +10,13 @@ type RaceResult struct {
 	ID           uuid.UUID
 	Championship string
 	StageName    string
-	PilotID      uuid.UUID
+	PilotID      int64
 	Position     int
 	Points       int
 	CreatedAt    time.Time
 }
 
-func NewRaceResult(championship, stageName string, pilotID uuid.UUID, position int, points int) RaceResult {
+func NewRaceResult(championship, stageName string, pilotID int64, position int, points int) RaceResult {
 	return RaceResult{
 		ID:           uuid.New(),
 		Championship: championship,

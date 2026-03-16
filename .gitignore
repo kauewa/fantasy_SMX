@@ -1,0 +1,12 @@
+# Environment
+.env
+
+# Firebase credentials
+*.json
+
+# Build output
+/bin/
+*.exe
+
+# Go
+vendor/

@@ -17,19 +17,19 @@ func NewUserRepository(db *sql.DB) *UserRepository {
 	return &UserRepository{db: db}
 }
 
-func (r *UserRepository) UpsertByFirebaseUID(ctx context.Context, user entities.User) (entities.User, error) {
+func (r *UserRepository) UpsertBySupabaseUID(ctx context.Context, user entities.User) (entities.User, error) {
 	query := `
-		INSERT INTO users (id, firebase_uid, display_name, created_at)
+		INSERT INTO users (id, supabase_uid, display_name, created_at)
 		VALUES ($1, $2, $3, $4)
-		ON CONFLICT (firebase_uid)
+		ON CONFLICT (supabase_uid)
 		DO UPDATE SET display_name = EXCLUDED.display_name
-		RETURNING id, firebase_uid, display_name, created_at
+		RETURNING id, supabase_uid, display_name, created_at
 	`
 
 	var created entities.User
-	if err := r.db.QueryRowContext(ctx, query, user.ID, user.FirebaseUID, user.DisplayName, user.CreatedAt).Scan(
+	if err := r.db.QueryRowContext(ctx, query, user.ID, user.SupabaseUID, user.DisplayName, user.CreatedAt).Scan(
 		&created.ID,
-		&created.FirebaseUID,
+		&created.SupabaseUID,
 		&created.DisplayName,
 		&created.CreatedAt,
 	); err != nil {
@@ -39,13 +39,13 @@ func (r *UserRepository) UpsertByFirebaseUID(ctx context.Context, user entities.
 	return created, nil
 }
 
-func (r *UserRepository) GetByFirebaseUID(ctx context.Context, firebaseUID string) (entities.User, error) {
-	query := `SELECT id, firebase_uid, display_name, created_at FROM users WHERE firebase_uid = $1`
+func (r *UserRepository) GetBySupabaseUID(ctx context.Context, supabaseUID string) (entities.User, error) {
+	query := `SELECT id, supabase_uid, display_name, created_at FROM users WHERE supabase_uid = $1`
 
 	var user entities.User
-	err := r.db.QueryRowContext(ctx, query, firebaseUID).Scan(
+	err := r.db.QueryRowContext(ctx, query, supabaseUID).Scan(
 		&user.ID,
-		&user.FirebaseUID,
+		&user.SupabaseUID,
 		&user.DisplayName,
 		&user.CreatedAt,
 	)

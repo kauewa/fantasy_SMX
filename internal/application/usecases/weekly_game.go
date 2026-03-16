@@ -25,7 +25,7 @@ func (u *WeeklyGameUseCase) CreateCycle(
 	ctx context.Context,
 	weekKey string,
 	bettingOpenAt, bettingCloseAt time.Time,
-	featuredPilotIDs []uuid.UUID,
+	featuredPilotIDs []int64,
 ) (entities.GameCycle, error) {
 	if weekKey == "" {
 		return entities.GameCycle{}, errors.New("weekKey is required")
@@ -41,8 +41,12 @@ func (u *WeeklyGameUseCase) CreateCycle(
 	return u.cycles.CreateCycle(ctx, cycle, featuredPilotIDs)
 }
 
-func (u *WeeklyGameUseCase) GetActiveCycle(ctx context.Context, now time.Time) (entities.GameCycle, error) {
+func (u *WeeklyGameUseCase) GetActiveCycle(ctx context.Context, now time.Time) (entities.GameCycleWithPilots, error) {
 	return u.cycles.GetActiveCycle(ctx, now)
+}
+
+func (u *WeeklyGameUseCase) GetUserPicks(ctx context.Context, cycleID uuid.UUID, userID uuid.UUID) (entities.UserCyclePicks, error) {
+	return u.cycles.GetUserPicks(ctx, cycleID, userID)
 }
 
 func (u *WeeklyGameUseCase) SubmitPicks(ctx context.Context, picks entities.UserCyclePicks) error {
@@ -55,12 +59,12 @@ func (u *WeeklyGameUseCase) SubmitPicks(ctx context.Context, picks entities.User
 	if len(picks.Game2) != 2 {
 		return errors.New("game2 requires 2 categories")
 	}
-	if picks.Game3.PilotID == uuid.Nil || picks.Game3.PredictedPosition <= 0 {
+	if picks.Game3.PilotID == 0 || picks.Game3.PredictedPosition <= 0 {
 		return errors.New("game3 prediction is invalid")
 	}
 
 	for _, prediction := range picks.Game1 {
-		if prediction.PilotID == uuid.Nil || prediction.PredictedPosition <= 0 {
+		if prediction.PilotID == 0 || prediction.PredictedPosition <= 0 {
 			return errors.New("game1 prediction contains invalid pilot or position")
 		}
 	}
@@ -73,7 +77,7 @@ func (u *WeeklyGameUseCase) SubmitPicks(ctx context.Context, picks entities.User
 			return errors.New("game2 each category must contain top5 predictions")
 		}
 		for position, pilotID := range categoryPrediction.PositionToPilotID {
-			if position < 1 || position > 5 || pilotID == uuid.Nil {
+			if position < 1 || position > 5 || pilotID == 0 {
 				return errors.New("game2 contains invalid position or pilot")
 			}
 		}
@@ -134,7 +138,7 @@ func (u *WeeklyGameUseCase) SettleCycle(ctx context.Context, input entities.Cycl
 	return u.cycles.MarkCycleSettled(ctx, input.CycleID, time.Now().UTC())
 }
 
-func scoreGame1Penalty(predictions []entities.Game1Prediction, actualPositions map[uuid.UUID]int) int {
+func scoreGame1Penalty(predictions []entities.Game1Prediction, actualPositions map[int64]int) int {
 	total := 0
 	for _, prediction := range predictions {
 		actualPosition, ok := actualPositions[prediction.PilotID]
@@ -163,7 +167,7 @@ func scoreGame1Final(penalty int) int {
 }
 
 func scoreGame2(predictions []entities.Game2CategoryPrediction, actual []entities.CategoryTop5Result) int {
-	actualMap := map[string][]uuid.UUID{}
+	actualMap := map[string][]int64{}
 	for _, category := range actual {
 		actualMap[normalizeCategory(category.Category)] = category.Top5
 	}
@@ -175,7 +179,7 @@ func scoreGame2(predictions []entities.Game2CategoryPrediction, actual []entitie
 			continue
 		}
 
-		actualPositions := map[uuid.UUID]int{}
+		actualPositions := map[int64]int{}
 		for idx, pilotID := range top5 {
 			actualPositions[pilotID] = idx + 1
 		}
@@ -202,7 +206,7 @@ func scoreGame2(predictions []entities.Game2CategoryPrediction, actual []entitie
 	return total
 }
 
-func scoreGame3(prediction entities.Game3Prediction, actual map[uuid.UUID]int) int {
+func scoreGame3(prediction entities.Game3Prediction, actual map[int64]int) int {
 	actualPosition, ok := actual[prediction.PilotID]
 	if !ok {
 		return 0

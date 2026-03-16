@@ -8,15 +8,15 @@ import (
 
 type User struct {
 	ID          uuid.UUID
-	FirebaseUID string
+	SupabaseUID string
 	DisplayName string
 	CreatedAt   time.Time
 }
 
-func NewUser(firebaseUID, displayName string) User {
+func NewUser(supabaseUID, displayName string) User {
 	return User{
 		ID:          uuid.New(),
-		FirebaseUID: firebaseUID,
+		SupabaseUID: supabaseUID,
 		DisplayName: displayName,
 		CreatedAt:   time.Now().UTC(),
 	}

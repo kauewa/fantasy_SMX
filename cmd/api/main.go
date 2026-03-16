@@ -12,7 +12,7 @@ import (
 
 	_ "github.com/jackc/pgx/v5/stdlib"
 
-	"crossxhub_project/services/games-api/internal/adapters/auth/firebase"
+	"crossxhub_project/services/games-api/internal/adapters/auth/supabase"
 	httpadapter "crossxhub_project/services/games-api/internal/adapters/http"
 	"crossxhub_project/services/games-api/internal/adapters/persistence/postgres"
 	"crossxhub_project/services/games-api/internal/application/ports"
@@ -45,10 +45,10 @@ func main() {
 	gameCycleRepo := postgres.NewGameCycleRepository(db)
 
 	var verifier ports.AuthVerifier
-	v, verr := firebase.NewVerifier(cfg.FirebaseProjectID, cfg.FirebaseCredentialsFile)
+	v, verr := supabase.NewVerifier(cfg.SupabaseJWTSecret)
 	if verr != nil {
-		log.Printf("firebase verifier unavailable: %v", verr)
-		verifier = firebase.NewUnavailableVerifier(verr)
+		log.Printf("supabase verifier unavailable: %v", verr)
+		verifier = supabase.NewUnavailableVerifier(verr)
 	} else {
 		verifier = v
 	}
@@ -60,7 +60,6 @@ func main() {
 		Scores:     scoreRepo,
 		GameCycles: gameCycleRepo,
 		Verifier:   verifier,
-		ProjectID:  cfg.FirebaseProjectID,
 	})
 
 	router := httpadapter.NewRouter(app)

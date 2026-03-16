@@ -10,14 +10,13 @@ import (
 )
 
 type UserRepository interface {
-	UpsertByFirebaseUID(ctx context.Context, user entities.User) (entities.User, error)
-	GetByFirebaseUID(ctx context.Context, firebaseUID string) (entities.User, error)
+	UpsertBySupabaseUID(ctx context.Context, user entities.User) (entities.User, error)
+	GetBySupabaseUID(ctx context.Context, supabaseUID string) (entities.User, error)
 }
 
 type PilotRepository interface {
-	Create(ctx context.Context, pilot entities.Pilot) (entities.Pilot, error)
 	List(ctx context.Context) ([]entities.Pilot, error)
-	GetByID(ctx context.Context, id uuid.UUID) (entities.Pilot, error)
+	GetByID(ctx context.Context, id int64) (entities.Pilot, error)
 }
 
 type ResultRepository interface {
@@ -31,8 +30,8 @@ type ScoreRepository interface {
 }
 
 type GameCycleRepository interface {
-	CreateCycle(ctx context.Context, cycle entities.GameCycle, featuredPilotIDs []uuid.UUID) (entities.GameCycle, error)
-	GetActiveCycle(ctx context.Context, now time.Time) (entities.GameCycle, error)
+	CreateCycle(ctx context.Context, cycle entities.GameCycle, featuredPilotIDs []int64) (entities.GameCycle, error)
+	GetActiveCycle(ctx context.Context, now time.Time) (entities.GameCycleWithPilots, error)
 	LockCycle(ctx context.Context, cycleID uuid.UUID) error
 	SaveUserPicks(ctx context.Context, picks entities.UserCyclePicks) error
 	ListCycleUserIDs(ctx context.Context, cycleID uuid.UUID) ([]uuid.UUID, error)

@@ -8,20 +8,18 @@ import (
 )
 
 type Config struct {
-	Port                    string
-	PostgresDSN             string
-	FirebaseProjectID       string
-	FirebaseCredentialsFile string
+	Port             string
+	PostgresDSN      string
+	SupabaseJWTSecret string
 }
 
 func Load() (Config, error) {
 	_ = godotenv.Load()
 
 	cfg := Config{
-		Port:                    getenv("PORT", "8080"),
-		PostgresDSN:             os.Getenv("POSTGRES_DSN"),
-		FirebaseProjectID:       os.Getenv("FIREBASE_PROJECT_ID"),
-		FirebaseCredentialsFile: os.Getenv("FIREBASE_CREDENTIALS_FILE"),
+		Port:              getenv("PORT", "8080"),
+		PostgresDSN:       os.Getenv("POSTGRES_DSN"),
+		SupabaseJWTSecret: os.Getenv("SUPABASE_JWT_SECRET"),
 	}
 
 	if cfg.PostgresDSN == "" {

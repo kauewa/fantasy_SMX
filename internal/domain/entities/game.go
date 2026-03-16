@@ -24,6 +24,11 @@ type GameCycle struct {
 	CreatedAt      time.Time
 }
 
+type GameCycleWithPilots struct {
+	GameCycle
+	FeaturedPilots []Pilot
+}
+
 func NewGameCycle(weekKey string, bettingOpenAt, bettingCloseAt time.Time) GameCycle {
 	return GameCycle{
 		ID:             uuid.New(),
@@ -36,17 +41,17 @@ func NewGameCycle(weekKey string, bettingOpenAt, bettingCloseAt time.Time) GameC
 }
 
 type Game1Prediction struct {
-	PilotID           uuid.UUID
+	PilotID           int64
 	PredictedPosition int
 }
 
 type Game2CategoryPrediction struct {
 	Category          string
-	PositionToPilotID map[int]uuid.UUID
+	PositionToPilotID map[int]int64
 }
 
 type Game3Prediction struct {
-	PilotID           uuid.UUID
+	PilotID           int64
 	PredictedPosition int
 }
 
@@ -60,14 +65,14 @@ type UserCyclePicks struct {
 
 type CategoryTop5Result struct {
 	Category string
-	Top5     []uuid.UUID
+	Top5     []int64
 }
 
 type CycleSettlementInput struct {
 	CycleID               uuid.UUID
-	FeaturedPilotPosition map[uuid.UUID]int
+	FeaturedPilotPosition map[int64]int
 	CategoryTop5          []CategoryTop5Result
-	PilotFinalPosition    map[uuid.UUID]int
+	PilotFinalPosition    map[int64]int
 }
 
 type CycleUserSettlement struct {

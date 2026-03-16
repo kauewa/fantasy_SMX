@@ -19,7 +19,7 @@ func NewResultUseCase(results ports.ResultRepository, scores ports.ScoreReposito
 	return &ResultUseCase{results: results, scores: scores}
 }
 
-func (u *ResultUseCase) RegisterResult(ctx context.Context, championship, stageName string, pilotID uuid.UUID, position int, points int) (entities.RaceResult, error) {
+func (u *ResultUseCase) RegisterResult(ctx context.Context, championship, stageName string, pilotID int64, position int, points int) (entities.RaceResult, error) {
 	if position <= 0 {
 		return entities.RaceResult{}, errors.New("position must be greater than 0")
 	}

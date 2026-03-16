@@ -9,7 +9,6 @@ type Dependencies struct {
 	Scores     ports.ScoreRepository
 	GameCycles ports.GameCycleRepository
 	Verifier   ports.AuthVerifier
-	ProjectID  string
 }
 
 type App struct {

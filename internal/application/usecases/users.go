@@ -15,7 +15,7 @@ func NewUserUseCase(repo ports.UserRepository) *UserUseCase {
 	return &UserUseCase{repo: repo}
 }
 
-func (u *UserUseCase) UpsertByFirebaseUID(ctx context.Context, firebaseUID, displayName string) (entities.User, error) {
-	user := entities.NewUser(firebaseUID, displayName)
-	return u.repo.UpsertByFirebaseUID(ctx, user)
+func (u *UserUseCase) UpsertBySupabaseUID(ctx context.Context, supabaseUID, displayName string) (entities.User, error) {
+	user := entities.NewUser(supabaseUID, displayName)
+	return u.repo.UpsertBySupabaseUID(ctx, user)
 }
